@@ -1,0 +1,12 @@
+{
+  "name": "voice-ai-agent",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@9.12.0",
+  "scripts": {
+    "dev:api": "pnpm --filter @voice-ai-agent/api dev",
+    "deploy:api": "pnpm --filter @voice-ai-agent/api deploy",
+    "db:migrate:local": "pnpm --filter @voice-ai-agent/api db:migrate:local",
+    "db:migrate:remote": "pnpm --filter @voice-ai-agent/api db:migrate:remote"
+  }
+}
