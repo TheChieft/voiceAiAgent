@@ -9,6 +9,38 @@ This project implements a voice-based AI agent for patient registration. A calle
 
 The implementation is intentionally optimized for **speed, reliability, and reviewer experience** rather than over-engineering. The priority is to deliver a working system that is callable, understandable, and easy to test.
 
+## Delivery strategy (timed challenge)
+
+This project is being executed as **local-first, testable-at-each-step, deploy-later**:
+
+1. Build and verify backend + persistence locally
+2. Expose locally running API through a temporary public tunnel
+3. Connect and test Vapi using web-call/dashboard first
+4. Finalize live deployment + inbound phone number at the end
+
+This keeps progress continuously inspectable and protects the timeline from provider provisioning delays.
+
+## Current implementation status
+
+### Completed locally
+- [x] Workspace scaffold (pnpm workspace + TypeScript)
+- [x] Cloudflare Worker API with Hono
+- [x] D1 migration (`0001_init.sql`)
+- [x] `GET /health`
+- [x] `POST /patients`
+- [x] `GET /patients`
+- [x] `GET /patients/:id`
+- [x] `PUT /patients/:id` (partial update)
+- [x] `DELETE /patients/:id` (soft delete)
+- [x] Shared Zod validation and consistent JSON response envelope
+- [x] LLM provider configuration contract via environment (OpenAI-compatible shape)
+
+### Pending
+- [ ] Tunnel exposure (ngrok or equivalent)
+- [ ] Vapi web-call end-to-end verification
+- [ ] Final live deploy URL
+- [ ] Final inbound U.S. phone number validation
+
 ## Challenge-aligned goals
 
 This repository is designed to satisfy the following outcomes:
@@ -382,14 +414,67 @@ pnpm db:migrate:local
 curl http://localhost:8787/health
 ```
 
+### Local smoke tests (core MVP)
+```bash
+# Create
+curl -X POST "http://localhost:8787/patients" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "first_name": "Jane",
+    "last_name": "Doe",
+    "date_of_birth": "1990-08-15",
+    "sex": "Female",
+    "phone_number": "4155551234",
+    "address_line_1": "123 Main St",
+    "city": "San Francisco",
+    "state": "CA",
+    "zip_code": "94105"
+  }'
+
+# List
+curl "http://localhost:8787/patients"
+```
+
+## Public tunnel (before deploy)
+
+Expose local API for Vapi tool calls:
+
+```bash
+ngrok http 8787
+```
+
+Then verify externally:
+
+```bash
+curl "https://<NGROK_URL>/health"
+curl -X POST "https://<NGROK_URL>/patients" -H "Content-Type: application/json" -d '{...}'
+```
+
+If ngrok is unavailable, use any equivalent tunnel tool.
+
+## Vapi integration order
+
+1. Configure assistant with rules in `docs/assistant-system-prompt.md`
+2. Configure `apiRequest` against the tunnel URL
+3. Configure `endCall`
+4. Validate with Vapi dashboard/web-call first
+5. Only then finalize inbound phone flow
+
 ## Deployment plan
 
 ### Primary deployment
-- Deploy API to Cloudflare Workers
+- Deploy API to Cloudflare Workers after local+tunnel+web-call validation passes
 - Bind persistent D1 database
-- Configure Vapi assistant to point to the live API base URL
+- Update Vapi assistant to live API base URL
 - Provision or attach a real U.S. phone number
-- Place a real test call before submission
+- Place final live test calls before submission
+
+### Blocker policy
+If phone provisioning is blocked by vendor timing, submit with:
+- working local backend
+- working tunneled public backend
+- working Vapi web-call flow
+- clear blocker note and exact reproduction steps
 
 ### Submission data to include
 Before submission, update this README with:
