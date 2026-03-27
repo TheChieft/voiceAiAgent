@@ -435,6 +435,110 @@ curl -X POST "http://localhost:8787/patients" \
 curl "http://localhost:8787/patients"
 ```
 
+### Console test suite (recommended)
+
+Run all Phase 1 backend checks in one command:
+
+```bash
+pnpm test:console
+```
+
+This command validates:
+- `GET /health`
+- full CRUD route behavior
+- soft delete behavior
+- server-side validation cases (`422` expected)
+- consistent response envelope
+
+Then restart the API process manually and run:
+
+```bash
+pnpm test:console:persistence
+```
+
+The scripts are located in `tests/console/`.
+
+### Phase 1 backend checklist (review-ready)
+
+This project now includes a concrete local checklist to prove backend readiness before deploy:
+
+1. Real persistence across restart
+2. Full REST endpoints available
+3. Server-side validation enforced
+4. Consistent JSON envelope
+
+Use this exact test flow:
+
+```bash
+# 0) Start API + apply migration
+pnpm db:migrate:local
+pnpm dev:api
+
+# 1) Create patient (expect 201)
+curl -i -X POST "http://localhost:8787/patients" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "first_name": "Persist",
+    "last_name": "Check",
+    "date_of_birth": "1988-07-21",
+    "sex": "Female",
+    "phone_number": "4155556677",
+    "address_line_1": "789 Pine St",
+    "city": "Oakland",
+    "state": "CA",
+    "zip_code": "94607"
+  }'
+
+# Save the returned patient_id, then:
+
+# 2) Verify endpoint coverage
+curl -i "http://localhost:8787/patients"
+curl -i "http://localhost:8787/patients/<PATIENT_ID>"
+curl -i -X PUT "http://localhost:8787/patients/<PATIENT_ID>" \
+  -H "Content-Type: application/json" \
+  -d '{"preferred_language":"Spanish"}'
+curl -i -X DELETE "http://localhost:8787/patients/<PATIENT_ID>"
+
+# 3) Restart backend process and verify persistence
+# Stop API process, start it again, then:
+curl -i "http://localhost:8787/patients/<PATIENT_ID>"
+```
+
+Validation checks (expect 422):
+
+```bash
+# future DOB
+curl -i -X POST "http://localhost:8787/patients" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "first_name": "Jane",
+    "last_name": "Doe",
+    "date_of_birth": "2999-01-01",
+    "sex": "Female",
+    "phone_number": "4155551234",
+    "address_line_1": "123 Main St",
+    "city": "San Francisco",
+    "state": "CA",
+    "zip_code": "94105"
+  }'
+
+# invalid phone, state, zip, email examples
+curl -i -X POST "http://localhost:8787/patients" -H "Content-Type: application/json" -d '{"first_name":"Jane","last_name":"Doe","date_of_birth":"1990-01-01","sex":"Female","phone_number":"123","address_line_1":"123 Main St","city":"San Francisco","state":"CA","zip_code":"94105"}'
+curl -i -X POST "http://localhost:8787/patients" -H "Content-Type: application/json" -d '{"first_name":"Jane","last_name":"Doe","date_of_birth":"1990-01-01","sex":"Female","phone_number":"4155551234","address_line_1":"123 Main St","city":"San Francisco","state":"California","zip_code":"94105"}'
+curl -i -X POST "http://localhost:8787/patients" -H "Content-Type: application/json" -d '{"first_name":"Jane","last_name":"Doe","date_of_birth":"1990-01-01","sex":"Female","phone_number":"4155551234","address_line_1":"123 Main St","city":"San Francisco","state":"CA","zip_code":"94"}'
+curl -i -X POST "http://localhost:8787/patients" -H "Content-Type: application/json" -d '{"first_name":"Jane","last_name":"Doe","date_of_birth":"1990-01-01","sex":"Female","phone_number":"4155551234","address_line_1":"123 Main St","city":"San Francisco","state":"CA","zip_code":"94105","email":"not-an-email"}'
+```
+
+Expected envelope shape:
+
+```json
+{ "data": {...}, "error": null }
+```
+
+```json
+{ "data": null, "error": { "code": "...", "message": "...", "details": {...} } }
+```
+
 ## Public tunnel (before deploy)
 
 Expose local API for Vapi tool calls:
@@ -529,7 +633,7 @@ If more time is available, next improvements should be:
 - [ ] Required fields are collected
 - [ ] Invalid values trigger focused reprompts
 - [ ] Assistant reads back all fields before saving
-- [ ] Data persists across restarts
+- [x] Data persists across restarts (verified locally)
 - [ ] REST API is live and reachable
 - [ ] README is complete and clear
 
