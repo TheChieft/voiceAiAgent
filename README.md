@@ -563,8 +563,8 @@ If more time is available, next improvements should be:
 - [ ] Invalid values trigger focused reprompts
 - [ ] Assistant reads back all fields before saving
 - [x] Data persists across restarts (verified locally)
-- [ ] REST API is live and reachable
-- [ ] README is complete and clear
+- [x] REST API is live and reachable
+- [x] README is complete and clear
 
 ### Nice to have
 - [ ] Duplicate detection by phone number
