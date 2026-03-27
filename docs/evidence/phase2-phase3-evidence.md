@@ -11,6 +11,7 @@ This bundle captures reproducible technical evidence for:
 - `docs/evidence/console-test-output.txt`
 - `docs/evidence/persistence-output.txt`
 - `docs/evidence/voice-gate-output.txt`
+- `docs/evidence/last-two-calls-friction-log.md`
 
 ## Command sequence used
 
@@ -48,3 +49,7 @@ From `voice-gate-output.txt`:
 ## Important limitation
 This bundle validates backend behavior and tool outcome criteria.
 Final voice behavior evidence (actual live Vapi call transcripts/recordings for happy path, focused reprompt, and failure messaging) still needs manual capture in the Vapi dashboard for submission.
+
+## Manual call logs added
+To document real voice friction cases from the latest calls, see:
+- `docs/evidence/last-two-calls-friction-log.md`

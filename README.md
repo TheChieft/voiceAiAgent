@@ -588,6 +588,11 @@ If phone provisioning is blocked by vendor timing, submit with:
 - working Vapi web-call flow
 - clear blocker note and exact reproduction steps
 
+Current external constraint note:
+- U.S. number has been provisioned in Vapi and is in activation flow.
+- Inbound PSTN verification is pending due to external calling access constraints from Colombia.
+- End-to-end behavior continues to be validated through the current web-call/testing path until PSTN access is available.
+
 ### Submission data to include
 Before submission, update this README with:
 - repository URL
@@ -622,6 +627,7 @@ At this stage, the likely limitations are:
 - no dashboard UI
 - no transcript storage unless implemented as a bonus
 - no appointment scheduling unless implemented as a bonus
+- inbound PSTN verification pending while external calling access is constrained
 
 ## Next steps
 

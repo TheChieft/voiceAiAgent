@@ -53,10 +53,15 @@ const successResult = await request("/patients", {
   body: JSON.stringify(validPayload),
 });
 
-expect(successResult.status >= 200 && successResult.status < 300, "HTTP status is 2xx");
+expect(
+  successResult.status >= 200 && successResult.status < 300,
+  "HTTP status is 2xx",
+);
 expect(successResult.body?.error === null, "Response error is null");
 
-console.log("\n[VOICE-GATE] Scenario 2: invalid field should fail (reprompt candidate)");
+console.log(
+  "\n[VOICE-GATE] Scenario 2: invalid field should fail (reprompt candidate)",
+);
 const invalidResult = await request("/patients", {
   method: "POST",
   headers,
@@ -67,9 +72,14 @@ const invalidResult = await request("/patients", {
 });
 
 expect(invalidResult.status === 422, "HTTP status is 422 for invalid payload");
-expect(invalidResult.body?.error !== null, "Response error is not null for invalid payload");
+expect(
+  invalidResult.body?.error !== null,
+  "Response error is not null for invalid payload",
+);
 
-console.log("\n[VOICE-GATE] Scenario 3: transport/tool interruption should fail");
+console.log(
+  "\n[VOICE-GATE] Scenario 3: transport/tool interruption should fail",
+);
 try {
   await fetch("http://127.0.0.1:1/patients", {
     method: "POST",

@@ -1,5 +1,8 @@
 import { Hono } from "hono";
-import { createPatientSchema, updatePatientSchema } from "@voice-ai-agent/shared";
+import {
+  createPatientSchema,
+  updatePatientSchema,
+} from "@voice-ai-agent/shared";
 import type { Bindings } from "../app";
 import { HttpError } from "../lib/errors";
 import { fail, ok } from "../lib/response";
@@ -33,9 +36,9 @@ patientRoutes.post("/patients", async (c) => {
       {
         code: "VALIDATION_ERROR",
         message: "Invalid patient payload",
-        details: parsed.error.flatten()
+        details: parsed.error.flatten(),
       },
-      422
+      422,
     );
   }
 
@@ -50,7 +53,7 @@ patientRoutes.get("/patients", async (c) => {
   const filters = {
     last_name: c.req.query("last_name") || undefined,
     date_of_birth: c.req.query("date_of_birth") || undefined,
-    phone_number: c.req.query("phone_number")?.replace(/\D/g, "") || undefined
+    phone_number: c.req.query("phone_number")?.replace(/\D/g, "") || undefined,
   };
 
   const patients = await service.list(filters);
@@ -95,9 +98,9 @@ patientRoutes.put("/patients/:id", async (c) => {
       {
         code: "VALIDATION_ERROR",
         message: "Invalid patient payload",
-        details: parsed.error.flatten()
+        details: parsed.error.flatten(),
       },
-      422
+      422,
     );
   }
 

@@ -1,4 +1,7 @@
-import type { CreatePatientInput, UpdatePatientInput } from "@voice-ai-agent/shared";
+import type {
+  CreatePatientInput,
+  UpdatePatientInput,
+} from "@voice-ai-agent/shared";
 import { HttpError } from "../lib/errors";
 import { PatientsRepository } from "../repositories/patients.repository";
 
@@ -46,7 +49,11 @@ export class PatientsService {
     return created;
   }
 
-  async list(filters: { last_name?: string; date_of_birth?: string; phone_number?: string }) {
+  async list(filters: {
+    last_name?: string;
+    date_of_birth?: string;
+    phone_number?: string;
+  }) {
     return this.repo.list(filters);
   }
 

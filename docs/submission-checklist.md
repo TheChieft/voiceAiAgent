@@ -29,8 +29,16 @@
 ## Final Live
 - [ ] API deployed to final URL
 - [ ] Vapi base URL updated to live URL
-- [ ] U.S. phone number provisioned/attached
+- [x] U.S. phone number provisioned/attached (pending full activation)
+- [ ] Phone number status is fully active (not Activating)
 - [ ] Live inbound phone call validated
+- [ ] Inbound assistant assignment validated by real call
+- [ ] create_patient from inbound call validated against current backend URL
+
+## External Constraint Note
+- [x] Phone provisioning treated as configured
+- [x] Inbound PSTN verification marked pending due to external calling access constraints from Colombia
+- [ ] Inbound PSTN verification completed once external access is available
 
 ## README Finalization
 - [ ] Local run steps documented
@@ -44,3 +52,8 @@
 - [x] Persistence check saved to `docs/evidence/persistence-output.txt`
 - [x] Voice gate run saved to `docs/evidence/voice-gate-output.txt`
 - [x] Evidence summary saved to `docs/evidence/phase2-phase3-evidence.md`
+- [x] Last 2 call friction log saved to `docs/evidence/last-two-calls-friction-log.md`
+- [x] Phone number setup status saved to `docs/evidence/phone-number-setup-status.md`
+- [ ] Screenshot: active number captured
+- [ ] Screenshot: inbound assistant assignment captured
+- [ ] Screenshot: phone number details captured
