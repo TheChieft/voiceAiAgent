@@ -1,262 +1,171 @@
-# Voice AI Agent — Patient Registration System
+# Voice AI Patient Registration
 
-> Status: In progress  
-> Goal: build a simple, reliable, end-to-end voice AI system that a reviewer can actually call.
+## 1. Project Overview
+This project is an AI phone registration assistant for new patients. The assistant collects demographics in a natural conversation, validates the data, reads a final summary back to the caller, asks for explicit confirmation, and only then saves the record to a backend API with persistent storage.
 
-## Overview
+## 2. What Is Working
+- Live Cloudflare Workers API is deployed.
+- Cloudflare D1 persistence is active.
+- Vapi assistant integration is configured.
+- create_patient tool is calling the live backend URL.
+- Confirmation before save is enforced in prompt and flow.
+- Required REST endpoints are implemented.
+- Server-side validation is implemented.
+- Soft delete is implemented.
+- Evidence package is organized under docs/evidence.
 
-This project implements a voice-based AI agent for patient registration. A caller reaches a real U.S. phone number, speaks naturally with the assistant, provides standard demographic information, confirms the collected data, and the system persists the record into a database exposed through a REST API.
+## 3. Final Live Configuration
+- Phone number: +1 (276) 777 1516
+- API base URL: https://voice-ai-agent-api.voice-ai-agent-andres-test.workers.dev
 
-The implementation is intentionally optimized for **speed, reliability, and reviewer experience** rather than over-engineering. The priority is to deliver a working system that is callable, understandable, and easy to test.
+Status note:
+- The phone number is provisioned and configured in Vapi.
+- Real inbound PSTN verification is partially blocked externally due to calling access/cost constraints from Colombia.
 
-## Delivery strategy (timed challenge)
+## 4. Architecture
+Caller -> Vapi Assistant -> create_patient tool -> Cloudflare Worker API (Hono) -> Cloudflare D1
 
-This project is being executed as **local-first, testable-at-each-step, deploy-later**:
+## 5. Tech Stack
+- Vapi
+- Cloudflare Workers
+- Cloudflare D1
+- Hono
+- TypeScript
+- Zod
+- pnpm
+- Wrangler
 
-1. Build and verify backend + persistence locally
-2. Expose locally running API through a temporary public tunnel
-3. Connect and test Vapi using web-call/dashboard first
-4. Finalize live deployment + inbound phone number at the end
+Why this stack was right for the challenge:
+- Fast to ship, simple to explain, and stable under time pressure.
+- Minimal infrastructure overhead.
+- Strong validation consistency using shared schemas.
 
-This keeps progress continuously inspectable and protects the timeline from provider provisioning delays.
+## 6. Data Model & Validation Rules
+Required fields:
+- first_name
+- last_name
+- date_of_birth
+- sex
+- phone_number
+- address_line_1
+- city
+- state
+- zip_code
 
-## Current implementation status
+Optional fields:
+- email
+- address_line_2
+- insurance_provider
+- insurance_member_id
+- preferred_language
+- emergency_contact_name
+- emergency_contact_phone
 
-### Completed locally
-- [x] Workspace scaffold (pnpm workspace + TypeScript)
-- [x] Cloudflare Worker API with Hono
-- [x] D1 migration (`0001_init.sql`)
-- [x] `GET /health`
-- [x] `POST /patients`
-- [x] `GET /patients`
-- [x] `GET /patients/:id`
-- [x] `PUT /patients/:id` (partial update)
-- [x] `DELETE /patients/:id` (soft delete)
-- [x] Shared Zod validation and consistent JSON response envelope
-- [x] LLM provider configuration contract via environment (OpenAI-compatible shape)
+Key validation rules:
+- date_of_birth must be valid and not in the future.
+- phone_number is normalized to US 10-digit format.
+- state must be valid 2-letter US abbreviation.
+- zip_code must be ZIP5 or ZIP+4.
+- sex enum: Male, Female, Other, Decline to Answer.
+- optional fields tolerate null and empty input where appropriate before final normalization.
 
-### Pending
-- [ ] Tunnel exposure (ngrok or equivalent)
-- [ ] Vapi web-call end-to-end verification
-- [ ] Final live deploy URL
-- [ ] Final inbound U.S. phone number validation
+## 7. REST API
+Endpoints:
+- GET /health
+- GET /patients
+- GET /patients/:id
+- POST /patients
+- PUT /patients/:id
+- DELETE /patients/:id
 
-## Challenge-aligned goals
+Notes:
+- DELETE is soft delete via deleted_at.
+- Responses use a consistent JSON envelope with data and error.
+- Validation and error status codes include 200, 201, 400, 404, 422, 500.
 
-This repository is designed to satisfy the following outcomes:
+## 8. Local Setup
+Prerequisites:
+- Node 20+
+- pnpm 9+
 
-- Real phone number reachable by a reviewer
-- Natural voice conversation, not a rigid IVR flow
-- Required patient registration fields collected and validated
-- Confirmation step before saving
-- Persistent database across restarts
-- REST API for listing, retrieving, creating, updating, and soft-deleting patients
-- Clean structure, clear trade-offs, and deployable setup
+Install and run:
 
-## Chosen implementation path
-
-### Primary architecture
-- **Voice platform:** Vapi
-- **Backend API:** Hono on Cloudflare Workers
-- **Database:** Cloudflare D1 (SQLite-compatible persistent database)
-- **Validation:** Zod shared schemas
-- **Language:** TypeScript
-- **Package manager:** pnpm
-- **Monorepo style:** lightweight workspace
-
-### Why this stack
-This stack was chosen for one reason: **maximize the probability of shipping a live, working system fast**.
-
-Reasons:
-- Vapi reduces telephony + STT + TTS complexity
-- Hono is minimal and fast for REST endpoints
-- Cloudflare Workers + D1 keeps deployment simple and persistent
-- TypeScript + shared Zod schemas reduce validation drift between layers
-- A monorepo keeps contracts, API, and future voice integration organized
-
-## Non-goals
-
-To stay within challenge constraints, this repository does **not** aim to provide:
-- HIPAA compliance
-- Full production security hardening
-- Full user authentication / RBAC
-- A polished admin dashboard
-- A custom STT/TTS pipeline
-- A frontend unless needed as a fallback or tiny demo utility
-
-## High-level architecture
-
-```text
-Caller
-  ↓
-Vapi phone number
-  ↓
-Vapi Assistant (LLM + voice orchestration)
-  ↓
-apiRequest tool call
-  ↓
-REST API (Cloudflare Worker / Hono)
-  ↓
-D1 database
+```bash
+pnpm install
+pnpm db:migrate:local
+pnpm dev:api
 ```
 
-### Main flow
-1. Caller dials the number
-2. Assistant greets and explains the registration process
-3. Assistant collects required fields conversationally
-4. Assistant offers optional fields
-5. Assistant reads back all collected values
-6. Caller confirms or corrects data
-7. Assistant calls the backend API
-8. API validates and persists the record
-9. Assistant communicates success/failure and ends gracefully
+Health check:
 
-## Repository structure
-
-```text
-.
-├─ apps/
-│  └─ api/
-│     ├─ src/
-│     │  ├─ index.ts
-│     │  ├─ app.ts
-│     │  ├─ env.ts
-│     │  ├─ lib/
-│     │  │  ├─ db.ts
-│     │  │  ├─ response.ts
-│     │  │  ├─ errors.ts
-│     │  │  └─ logger.ts
-│     │  ├─ middleware/
-│     │  │  ├─ request-id.ts
-│     │  │  └─ error-handler.ts
-│     │  ├─ routes/
-│     │  │  ├─ health.ts
-│     │  │  └─ patients.ts
-│     │  ├─ services/
-│     │  │  └─ patients.service.ts
-│     │  ├─ repositories/
-│     │  │  └─ patients.repository.ts
-│     │  └─ types/
-│     │     └─ bindings.ts
-│     ├─ wrangler.toml
-│     └─ package.json
-├─ packages/
-│  └─ shared/
-│     ├─ src/
-│     │  ├─ constants/
-│     │  │  └─ patient.ts
-│     │  ├─ schemas/
-│     │  │  └─ patient.ts
-│     │  ├─ validators/
-│     │  │  └─ patient.ts
-│     │  ├─ utils/
-│     │  │  └─ normalize.ts
-│     │  └─ index.ts
-│     └─ package.json
-├─ database/
-│  └─ migrations/
-│     └─ 0001_init.sql
-├─ docs/
-│  ├─ assistant-system-prompt.md
-│  ├─ api-examples.md
-│  └─ submission-checklist.md
-├─ .env.example
-├─ package.json
-├─ pnpm-workspace.yaml
-├─ tsconfig.base.json
-└─ README.md
+```bash
+curl http://127.0.0.1:8787/health
 ```
 
-## Data model
+## 9. Database / Migrations
+- D1 migration file: database/migrations/0001_init.sql
+- Local migration command:
 
-### Required fields
-- `first_name`
-- `last_name`
-- `date_of_birth`
-- `sex`
-- `phone_number`
-- `address_line_1`
-- `city`
-- `state`
-- `zip_code`
-
-### Optional fields
-- `email`
-- `address_line_2`
-- `insurance_provider`
-- `insurance_member_id`
-- `preferred_language`
-- `emergency_contact_name`
-- `emergency_contact_phone`
-
-### System-managed fields
-- `patient_id` (UUID)
-- `created_at`
-- `updated_at`
-- `deleted_at` (nullable, for soft delete)
-
-## Validation rules
-
-### Required validations
-- `first_name`, `last_name`
-  - 1–50 chars
-  - alphabetic plus hyphens/apostrophes
-- `date_of_birth`
-  - valid date
-  - not in the future
-  - stored in normalized format
-- `sex`
-  - one of: `Male`, `Female`, `Other`, `Decline to Answer`
-- `phone_number`
-  - valid U.S. 10-digit number
-  - normalized for storage
-- `email`
-  - valid email when provided
-- `state`
-  - valid 2-letter U.S. abbreviation
-- `zip_code`
-  - valid 5-digit or ZIP+4 format
-- `emergency_contact_phone`
-  - valid U.S. 10-digit number when provided
-
-### Validation strategy
-- The voice assistant should validate conversationally and reprompt for bad inputs
-- The API must **always validate again server-side**
-- The backend is the final source of truth
-
-## Conversational design rules
-
-The assistant must behave like a calm human intake coordinator.
-
-### Required conversational behavior
-- Be natural and concise
-- Ask one question at a time unless the caller is moving fast
-- Handle interruptions and corrections
-- If a field is invalid, reprompt **only that field**
-- After all required fields are collected, offer optional fields:
-  - insurance information
-  - emergency contact
-  - preferred language
-- Before saving, read back the entire collected dataset
-- Ask for explicit confirmation before persisting
-- End the call gracefully after success
-
-### Duplicate handling
-If the caller phone number matches an existing patient record:
-- the assistant should mention that a record already exists
-- ask if the caller wants to update the information instead of creating a new record
-
-## REST API contract
-
-### Response envelope
-All responses should follow:
-
-```json
-{
-  "data": {},
-  "error": null
-}
+```bash
+pnpm db:migrate:local
 ```
+
+- Remote migration command:
+
+```bash
+pnpm db:migrate:remote
+```
+
+## 10. Test Commands
+
+```bash
+pnpm test:console
+pnpm test:console:persistence
+pnpm test:console:voice-gate
+```
+
+## 11. Evidence
+Main evidence files are in docs/evidence:
+
+| File | What it proves |
+|---|---|
+| docs/evidence/01-backend-console-tests.txt | Local backend endpoint/validation coverage |
+| docs/evidence/02-persistence-after-restart.txt | Persistence survives restart |
+| docs/evidence/03-voice-gate-tool-results.txt | Success/failure classification for create_patient |
+| docs/evidence/04-vapi-live-switch-verification.md | Vapi switched to live URL and tested |
+| docs/evidence/05-cloudflare-deployment-summary.md | Final Cloudflare deployment details |
+| docs/evidence/06-d1-persistence-david-collinson.png | Remote D1 row persisted after Vapi test |
+| docs/evidence/07-phone-number-config.png | Phone number config and assistant assignment |
+| docs/evidence/08-final-evidence-summary.md | Consolidated technical evidence summary |
+| docs/evidence/09-call-friction-notes.md | Call friction and UX edge-case notes |
+| docs/evidence/10-vapi-call-logs-2026-03-27T01-31-05-222Z.json | Raw post-switch call logs |
+
+## 12. Known Limitations / Trade-offs
+- Real inbound PSTN validation from Colombia remains externally constrained.
+- Conversational UX still has edge-case friction in some turns.
+- No production auth hardening.
+- No admin dashboard.
+- Duplicate detection by phone is not enforced as a hard constraint.
+- Observability is MVP-level.
+
+## 13. Submission Notes
+Done:
+- Backend live deployment on Cloudflare Workers + D1.
+- Vapi tool switched to live backend URL.
+- Core API, validations, and persistence verified.
+
+Partial:
+- Inbound PSTN call validation is partially complete (configuration complete, external-call verification pending).
+
+Blocked externally:
+- Real inbound PSTN call validation from Colombia is blocked by external calling access/cost constraints.
+
+Why this is appropriate for the challenge:
+- Prioritized a simple, stable, live architecture with clear evidence over extra features.
+
+## 14. Next Steps
+- Run final inbound PSTN verification once external calling access is available.
+- Add lightweight auth and duplicate-check enforcement as post-challenge hardening.
 
 For errors:
 

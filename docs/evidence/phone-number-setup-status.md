@@ -22,9 +22,9 @@ Date: 2026-03-27
 - Fallback destination: none
 
 ## Screenshot checklist (captured)
-- Active number status (captured in `docs/evidence/number.png`)
-- Inbound assistant assignment (captured in `docs/evidence/number.png`)
-- Phone number details panel (captured in `docs/evidence/number.png`)
+- Active number status (captured in `docs/evidence/07-phone-number-config.png`)
+- Inbound assistant assignment (captured in `docs/evidence/07-phone-number-config.png`)
+- Phone number details panel (captured in `docs/evidence/07-phone-number-config.png`)
 
 ## Required next checks
 1. Assign the patient registration assistant in inbound settings.

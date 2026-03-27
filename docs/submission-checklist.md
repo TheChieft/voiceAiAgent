@@ -1,62 +1,34 @@
-# Submission Checklist (Local-First)
+# Submission Checklist (Final)
 
-## Local Core
-- [x] API runs locally
-- [x] Local D1 migration applies
-- [x] `GET /health` works
-- [x] `POST /patients` works
-- [x] `GET /patients` works
-- [x] `GET /patients/:id` works
-- [x] `PUT /patients/:id` works
-- [x] `DELETE /patients/:id` soft-deletes
-- [x] Validation returns structured errors
+Status labels used:
+- Done
+- Partial
+- Blocked externally
 
-## Public Exposure
-- [x] Public API URL established via Cloudflare Workers (stable path)
-- [ ] Public `GET /health` verified from this environment (blocked by network/TLS reachability)
-- [ ] Public `POST /patients` verified from this environment (blocked by network/TLS reachability)
-- [ ] Public `GET /patients/:id` verified from this environment (blocked by network/TLS reachability)
+| Requirement | Status | Evidence | Note |
+|---|---|---|---|
+| Live Cloudflare API deployed | Done | docs/evidence/05-cloudflare-deployment-summary.md | Worker deployed with D1 binding and migration. |
+| API base URL defined for reviewer | Done | docs/evidence/05-cloudflare-deployment-summary.md | Final URL documented and stable. |
+| GET /health implemented | Done | docs/evidence/01-backend-console-tests.txt | Verified locally in automated console suite. |
+| GET /patients implemented | Done | docs/evidence/01-backend-console-tests.txt | Verified locally in automated console suite. |
+| GET /patients/:id implemented | Done | docs/evidence/01-backend-console-tests.txt | Verified locally in automated console suite. |
+| POST /patients implemented | Done | docs/evidence/01-backend-console-tests.txt | Verified locally in automated console suite. |
+| PUT /patients/:id implemented | Done | docs/evidence/01-backend-console-tests.txt | Verified locally in automated console suite. |
+| DELETE /patients/:id soft delete | Done | docs/evidence/01-backend-console-tests.txt | Soft-delete path and 404-after-delete behavior verified. |
+| Server-side validation rules | Done | docs/evidence/01-backend-console-tests.txt | 422 scenarios validated for invalid payloads. |
+| Persistence across restart | Done | docs/evidence/02-persistence-after-restart.txt | Record remains available after restart. |
+| Voice gate success/failure criteria | Done | docs/evidence/03-voice-gate-tool-results.txt | Success, validation-failure, and transport-failure classification verified. |
+| Vapi tool switched to live backend URL | Done | docs/evidence/04-vapi-live-switch-verification.md | create_patient tool points to Cloudflare URL. |
+| Post-switch call persisted in remote D1 | Done | docs/evidence/06-d1-persistence-david-collinson.png | Remote D1 row visible after Vapi call. |
+| Phone number provisioned and configured | Done | docs/evidence/07-phone-number-config.png | Number and assistant configuration captured. |
+| Phone number for reviewer available | Done | docs/evidence/07-phone-number-config.png | +1 (276) 777 1516 documented and configured. |
+| Inbound assistant assigned | Done | docs/evidence/07-phone-number-config.png | Assistant assignment shown in screenshot. |
+| Real inbound PSTN call validated end-to-end | Blocked externally | docs/evidence/phone-number-setup-status.md | Constrained by calling access/cost from Colombia. |
+| Public endpoint curl verification from this runtime | Partial | docs/evidence/05-cloudflare-deployment-summary.md | Deployment is active; this runtime has workers.dev reachability/TLS limitation. |
+| README submission readiness | Done | README.md | README is consolidated and aligned with evidence. |
+| Reviewer handoff summary | Done | reviewer-handoff.md | One-page guidance for quick validation. |
 
-## Voice (Web Call First)
-- [ ] Vapi assistant configured
-- [ ] `apiRequest` configured to tunnel URL
-- [ ] `endCall` configured
-- [ ] Required fields collected
-- [ ] Focused reprompts verified
-- [ ] Confirmation before save verified
-- [ ] Graceful failure path verified
-- [x] Technical create_patient outcome gate verified (`pnpm test:console:voice-gate`)
-
-## Final Live
-- [x] API deployed to final URL (`https://voice-ai-agent-api.voice-ai-agent-andres-test.workers.dev`)
-- [ ] Vapi base URL updated to live URL
-- [x] U.S. phone number provisioned/attached (pending full activation)
-- [x] Phone number status shown as active/configured in evidence screenshot
-- [ ] Live inbound phone call validated
-- [ ] Inbound assistant assignment validated by real call
-- [ ] create_patient from inbound call validated against current backend URL
-
-## External Constraint Note
-- [x] Phone provisioning treated as configured
-- [x] Inbound PSTN verification marked pending due to external calling access constraints from Colombia
-- [ ] Inbound PSTN verification completed once external access is available
-- [x] Cloudflare deployment active but direct endpoint verification from this runtime is blocked by workers.dev network/TLS reachability
-
-## README Finalization
-- [ ] Local run steps documented
-- [ ] Tunnel steps documented
-- [ ] Live URL added (if available)
-- [ ] Phone number added (if available)
-- [ ] Known limitations + blocker notes added
-
-## Evidence Artifacts
-- [x] Console API run saved to `docs/evidence/console-test-output.txt`
-- [x] Persistence check saved to `docs/evidence/persistence-output.txt`
-- [x] Voice gate run saved to `docs/evidence/voice-gate-output.txt`
-- [x] Evidence summary saved to `docs/evidence/phase2-phase3-evidence.md`
-- [x] Last 2 call friction log saved to `docs/evidence/last-two-calls-friction-log.md`
-- [x] Phone number setup status saved to `docs/evidence/phone-number-setup-status.md`
-- [x] Cloudflare deployment status saved to `docs/evidence/deployment-cloudflare-final.md`
-- [x] Screenshot: active number captured (`docs/evidence/number.png`)
-- [x] Screenshot: inbound assistant assignment captured (`docs/evidence/number.png`)
-- [x] Screenshot: phone number details captured (`docs/evidence/number.png`)
+## Final classification summary
+- Done: core build, deploy, Vapi switch, persistence, evidence packaging
+- Partial: public endpoint curl verification from this runtime only
+- Blocked externally: real inbound PSTN call validation from Colombia

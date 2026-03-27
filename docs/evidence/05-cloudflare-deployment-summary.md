@@ -63,8 +63,13 @@ curl -i "$API_BASE_URL/patients/$PATIENT_ID"
 ```
 
 ## Notes for Vapi switch
-- Update `create_patient` base URL to the final API base URL above.
-- Keep method `POST` to `/patients`.
-- Keep headers:
+- Vapi tool was updated to the final API base URL.
+- Method remains `POST` to `/patients`.
+- Headers remain:
   - `Content-Type: application/json`
   - `Accept: application/json`
+
+Post-switch evidence:
+- `docs/evidence/10-vapi-call-logs-2026-03-27T01-31-05-222Z.json`
+- `docs/evidence/04-vapi-live-switch-verification.md`
+- `docs/evidence/06-d1-persistence-david-collinson.png`
