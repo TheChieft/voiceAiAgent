@@ -12,6 +12,8 @@ This bundle captures reproducible technical evidence for:
 - `docs/evidence/persistence-output.txt`
 - `docs/evidence/voice-gate-output.txt`
 - `docs/evidence/last-two-calls-friction-log.md`
+- `docs/evidence/number.png`
+- `docs/evidence/phone-number-setup-status.md`
 
 ## Command sequence used
 
@@ -53,3 +55,8 @@ Final voice behavior evidence (actual live Vapi call transcripts/recordings for 
 ## Manual call logs added
 To document real voice friction cases from the latest calls, see:
 - `docs/evidence/last-two-calls-friction-log.md`
+
+## Phone provisioning evidence
+- Provisioned number: +1 (276) 777 1516
+- Screenshot evidence: `docs/evidence/number.png`
+- Includes number details, inbound assistant assignment, and saved phone configuration.

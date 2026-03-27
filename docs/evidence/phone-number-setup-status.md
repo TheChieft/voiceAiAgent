@@ -4,7 +4,8 @@ Date: 2026-03-27
 
 ## Provisioning status
 - Number created successfully in Vapi
-- Current status observed: Activating
+- Current status observed in evidence screenshot: active/configured (no Activating badge visible)
+- Provisioned number: +1 (276) 777 1516
 
 ## Current decision
 - Treat phone provisioning as configured.
@@ -15,24 +16,22 @@ Date: 2026-03-27
 - Server URL: empty
 - Auth: empty
 - Headers: empty
-- Inbound assistant: pending assignment to patient registration assistant
+- Inbound assistant: Riley (assigned)
 - Squad: none
 - Workflow: none
 - Fallback destination: none
 
-## Screenshot checklist (pending capture)
-- Active number status
-- Inbound assistant assignment
-- Phone number details panel
+## Screenshot checklist (captured)
+- Active number status (captured in `docs/evidence/number.png`)
+- Inbound assistant assignment (captured in `docs/evidence/number.png`)
+- Phone number details panel (captured in `docs/evidence/number.png`)
 
 ## Required next checks
 1. Assign the patient registration assistant in inbound settings.
 2. Leave Server URL/Auth/Headers empty in phone number config.
-3. Wait until phone number status is fully active.
-4. Capture screenshots for active number, inbound assignment, and phone details.
-5. Keep validating behavior through web-call/testing path.
-6. Place inbound PSTN test call when access constraints allow.
-7. Verify tool call create_patient reaches the current backend URL.
+3. Keep validating behavior through web-call/testing path.
+4. Place inbound PSTN test call when access constraints allow.
+5. Verify tool call create_patient reaches the current backend URL.
 
 ## Verification criteria
 - Inbound call is answered by the expected assistant.

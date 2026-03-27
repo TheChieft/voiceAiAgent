@@ -600,6 +600,11 @@ Before submission, update this README with:
 - API base URL
 - reviewer notes if needed
 
+Current values:
+- live phone number: +1 (276) 777 1516
+- API base URL: https://voice-ai-agent-api.voice-ai-agent-andres-test.workers.dev
+- reviewer note: inbound PSTN validation remains pending due to external calling access constraints from Colombia
+
 ## Logging and observability
 
 Minimum logging requirements:
@@ -628,6 +633,7 @@ At this stage, the likely limitations are:
 - no transcript storage unless implemented as a bonus
 - no appointment scheduling unless implemented as a bonus
 - inbound PSTN verification pending while external calling access is constrained
+- direct workers.dev endpoint verification from this runtime may be blocked by environment-specific network/TLS reachability
 
 ## Next steps
 

@@ -1,0 +1,14 @@
+Public URL: https://voice-ai-agent-api.voice-ai-agent-andres-test.workers.dev
+
+[1] GET /health
+
+
+[2] GET /patients
+
+
+[3] POST /patients
+
+
+Extracted patient_id: 
+
+[4] GET /patients/:id
