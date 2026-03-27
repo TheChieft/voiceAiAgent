@@ -45,7 +45,12 @@ const expectStatus = (actual, expected, label) => {
 };
 
 const ensureEnvelope = (body, label) => {
-  if (!body || typeof body !== "object" || !("data" in body) || !("error" in body)) {
+  if (
+    !body ||
+    typeof body !== "object" ||
+    !("data" in body) ||
+    !("error" in body)
+  ) {
     fail(`${label}: response does not follow { data, error } envelope`);
     return false;
   }
@@ -71,7 +76,11 @@ const createPayload = {
 const validationCases = [
   {
     name: "future DOB",
-    payload: { ...createPayload, date_of_birth: "2999-01-01", phone_number: phone((Number(unique) + 1).toString().padStart(4, "0")) },
+    payload: {
+      ...createPayload,
+      date_of_birth: "2999-01-01",
+      phone_number: phone((Number(unique) + 1).toString().padStart(4, "0")),
+    },
   },
   {
     name: "invalid phone",
@@ -79,19 +88,35 @@ const validationCases = [
   },
   {
     name: "invalid state",
-    payload: { ...createPayload, state: "California", phone_number: phone((Number(unique) + 2).toString().padStart(4, "0")) },
+    payload: {
+      ...createPayload,
+      state: "California",
+      phone_number: phone((Number(unique) + 2).toString().padStart(4, "0")),
+    },
   },
   {
     name: "invalid zip",
-    payload: { ...createPayload, zip_code: "94", phone_number: phone((Number(unique) + 3).toString().padStart(4, "0")) },
+    payload: {
+      ...createPayload,
+      zip_code: "94",
+      phone_number: phone((Number(unique) + 3).toString().padStart(4, "0")),
+    },
   },
   {
     name: "invalid email",
-    payload: { ...createPayload, email: "not-an-email", phone_number: phone((Number(unique) + 4).toString().padStart(4, "0")) },
+    payload: {
+      ...createPayload,
+      email: "not-an-email",
+      phone_number: phone((Number(unique) + 4).toString().padStart(4, "0")),
+    },
   },
   {
     name: "invalid first name",
-    payload: { ...createPayload, first_name: "1234", phone_number: phone((Number(unique) + 5).toString().padStart(4, "0")) },
+    payload: {
+      ...createPayload,
+      first_name: "1234",
+      phone_number: phone((Number(unique) + 5).toString().padStart(4, "0")),
+    },
   },
 ];
 
@@ -108,7 +133,10 @@ const created = await request("/patients", {
   body: JSON.stringify(createPayload),
 });
 let patientId = null;
-if (expectStatus(created.status, 201, "POST /patients") && ensureEnvelope(created.body, "POST /patients")) {
+if (
+  expectStatus(created.status, 201, "POST /patients") &&
+  ensureEnvelope(created.body, "POST /patients")
+) {
   patientId = created.body?.data?.patient_id ?? null;
   if (!patientId) {
     fail("POST /patients: missing patient_id in response");
@@ -120,7 +148,10 @@ if (expectStatus(created.status, 201, "POST /patients") && ensureEnvelope(create
 if (patientId) {
   logStep("GET /patients");
   const listed = await request("/patients");
-  if (expectStatus(listed.status, 200, "GET /patients") && ensureEnvelope(listed.body, "GET /patients")) {
+  if (
+    expectStatus(listed.status, 200, "GET /patients") &&
+    ensureEnvelope(listed.body, "GET /patients")
+  ) {
     const list = Array.isArray(listed.body?.data) ? listed.body.data : [];
     const found = list.some((row) => row.patient_id === patientId);
     if (!found) fail("GET /patients: created patient not found in list");
@@ -129,9 +160,13 @@ if (patientId) {
 
   logStep("GET /patients/:id");
   const byId = await request(`/patients/${patientId}`);
-  if (expectStatus(byId.status, 200, "GET /patients/:id") && ensureEnvelope(byId.body, "GET /patients/:id")) {
+  if (
+    expectStatus(byId.status, 200, "GET /patients/:id") &&
+    ensureEnvelope(byId.body, "GET /patients/:id")
+  ) {
     const foundId = byId.body?.data?.patient_id;
-    if (foundId !== patientId) fail("GET /patients/:id: returned patient_id mismatch");
+    if (foundId !== patientId)
+      fail("GET /patients/:id: returned patient_id mismatch");
     else pass("GET /patients/:id: patient_id matches");
   }
 
@@ -141,9 +176,13 @@ if (patientId) {
     headers,
     body: JSON.stringify({ preferred_language: "Spanish" }),
   });
-  if (expectStatus(updated.status, 200, "PUT /patients/:id") && ensureEnvelope(updated.body, "PUT /patients/:id")) {
+  if (
+    expectStatus(updated.status, 200, "PUT /patients/:id") &&
+    ensureEnvelope(updated.body, "PUT /patients/:id")
+  ) {
     const language = updated.body?.data?.preferred_language;
-    if (language !== "Spanish") fail("PUT /patients/:id: preferred_language was not updated");
+    if (language !== "Spanish")
+      fail("PUT /patients/:id: preferred_language was not updated");
     else pass("PUT /patients/:id: preferred_language updated");
   }
 }
@@ -164,7 +203,10 @@ for (const testCase of validationCases) {
 if (patientId) {
   logStep("DELETE /patients/:id and verify soft delete");
   const deleted = await request(`/patients/${patientId}`, { method: "DELETE" });
-  if (expectStatus(deleted.status, 200, "DELETE /patients/:id") && ensureEnvelope(deleted.body, "DELETE /patients/:id")) {
+  if (
+    expectStatus(deleted.status, 200, "DELETE /patients/:id") &&
+    ensureEnvelope(deleted.body, "DELETE /patients/:id")
+  ) {
     pass("DELETE /patients/:id: soft delete response ok");
   }
 
@@ -188,17 +230,30 @@ const persistenceCreated = await request("/patients", {
   body: JSON.stringify(persistencePayload),
 });
 
-if (expectStatus(persistenceCreated.status, 201, "POST persistence patient") && ensureEnvelope(persistenceCreated.body, "POST persistence patient")) {
+if (
+  expectStatus(persistenceCreated.status, 201, "POST persistence patient") &&
+  ensureEnvelope(persistenceCreated.body, "POST persistence patient")
+) {
   const persistenceId = persistenceCreated.body?.data?.patient_id;
   if (!persistenceId) {
     fail("POST persistence patient: missing patient_id");
   } else {
     await writeFile(
       persistenceFile,
-      JSON.stringify({ baseUrl, patient_id: persistenceId, created_at: new Date().toISOString() }, null, 2),
+      JSON.stringify(
+        {
+          baseUrl,
+          patient_id: persistenceId,
+          created_at: new Date().toISOString(),
+        },
+        null,
+        2,
+      ),
       "utf8",
     );
-    pass(`Persistence candidate saved in tests/console/.persistence.json (${persistenceId})`);
+    pass(
+      `Persistence candidate saved in tests/console/.persistence.json (${persistenceId})`,
+    );
     pass("Now restart the backend and run: pnpm test:console:persistence");
   }
 }

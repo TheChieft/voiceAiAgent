@@ -1,0 +1,58 @@
+
+> voice-ai-agent@0.1.0 test:console /home/thechieft/projects/voiceAiAgent
+> node tests/console/run-tests.mjs
+
+
+[STEP] GET /health
+  OK: GET /health: status 200
+  OK: GET /health: envelope shape is valid
+
+[STEP] POST /patients
+  OK: POST /patients: status 201
+  OK: POST /patients: envelope shape is valid
+  OK: POST /patients: patient_id 4af33880-8d7d-4c0a-b587-fb57bc36b0e0
+
+[STEP] GET /patients
+  OK: GET /patients: status 200
+  OK: GET /patients: envelope shape is valid
+  OK: GET /patients: created patient present
+
+[STEP] GET /patients/:id
+  OK: GET /patients/:id: status 200
+  OK: GET /patients/:id: envelope shape is valid
+  OK: GET /patients/:id: patient_id matches
+
+[STEP] PUT /patients/:id
+  OK: PUT /patients/:id: status 200
+  OK: PUT /patients/:id: envelope shape is valid
+  OK: PUT /patients/:id: preferred_language updated
+
+[STEP] Validation checks (expect 422)
+  OK: Validation future DOB: status 422
+  OK: Validation future DOB: envelope shape is valid
+  OK: Validation invalid phone: status 422
+  OK: Validation invalid phone: envelope shape is valid
+  OK: Validation invalid state: status 422
+  OK: Validation invalid state: envelope shape is valid
+  OK: Validation invalid zip: status 422
+  OK: Validation invalid zip: envelope shape is valid
+  OK: Validation invalid email: status 422
+  OK: Validation invalid email: envelope shape is valid
+  OK: Validation invalid first name: status 422
+  OK: Validation invalid first name: envelope shape is valid
+
+[STEP] DELETE /patients/:id and verify soft delete
+  OK: DELETE /patients/:id: status 200
+  OK: DELETE /patients/:id: envelope shape is valid
+  OK: DELETE /patients/:id: soft delete response ok
+  OK: GET deleted /patients/:id: status 404
+  OK: GET deleted /patients/:id: envelope shape is valid
+
+[STEP] Create persistence candidate
+  OK: POST persistence patient: status 201
+  OK: POST persistence patient: envelope shape is valid
+  OK: Persistence candidate saved in tests/console/.persistence.json (d91a52b5-9116-4706-9c2d-9fd545717f31)
+  OK: Now restart the backend and run: pnpm test:console:persistence
+
+========================================
+All console API checks passed.

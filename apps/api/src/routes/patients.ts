@@ -10,11 +10,25 @@ export const patientRoutes = new Hono<{ Bindings: Bindings }>();
 patientRoutes.post("/patients", async (c) => {
   const body = await c.req.json().catch(() => null);
   if (!body) {
+    console.warn(
+      JSON.stringify({
+        event: "validation_failed",
+        route: "POST /patients",
+        reason: "invalid_json_body",
+      }),
+    );
     throw new HttpError(400, "BAD_REQUEST", "Invalid JSON body");
   }
 
   const parsed = createPatientSchema.safeParse(body);
   if (!parsed.success) {
+    console.warn(
+      JSON.stringify({
+        event: "validation_failed",
+        route: "POST /patients",
+        details: parsed.error.flatten(),
+      }),
+    );
     return fail(
       {
         code: "VALIDATION_ERROR",
@@ -58,11 +72,25 @@ patientRoutes.delete("/patients/:id", async (c) => {
 patientRoutes.put("/patients/:id", async (c) => {
   const body = await c.req.json().catch(() => null);
   if (!body) {
+    console.warn(
+      JSON.stringify({
+        event: "validation_failed",
+        route: "PUT /patients/:id",
+        reason: "invalid_json_body",
+      }),
+    );
     throw new HttpError(400, "BAD_REQUEST", "Invalid JSON body");
   }
 
   const parsed = updatePatientSchema.safeParse(body);
   if (!parsed.success) {
+    console.warn(
+      JSON.stringify({
+        event: "validation_failed",
+        route: "PUT /patients/:id",
+        details: parsed.error.flatten(),
+      }),
+    );
     return fail(
       {
         code: "VALIDATION_ERROR",

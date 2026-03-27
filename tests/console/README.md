@@ -41,6 +41,19 @@ Expected result:
 - `GET /patients/:id` returns `200`
 - The same `patient_id` still exists
 
+## 4) Run voice-gate outcome checks
+
+```bash
+pnpm test:console:voice-gate
+```
+
+What it checks:
+- Success classification (`2xx` + `error = null`)
+- Validation failure classification (`422` + `error != null`)
+- Transport/tool interruption classification (network/timeout failure)
+
+This script validates the same success/failure criteria used in the assistant prompt for `create_patient`.
+
 ## Optional base URL override
 
 If needed, point tests to another URL:
@@ -48,4 +61,5 @@ If needed, point tests to another URL:
 ```bash
 BASE_URL=http://127.0.0.1:8787 pnpm test:console
 BASE_URL=http://127.0.0.1:8787 pnpm test:console:persistence
+BASE_URL=http://127.0.0.1:8787 pnpm test:console:voice-gate
 ```

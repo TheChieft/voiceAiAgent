@@ -1,0 +1,18 @@
+
+> voice-ai-agent@0.1.0 test:console:voice-gate /home/thechieft/projects/voiceAiAgent
+> node tests/console/voice-regression.mjs
+
+
+[VOICE-GATE] Scenario 1: create_patient success
+  OK: HTTP status is 2xx
+  OK: Response error is null
+
+[VOICE-GATE] Scenario 2: invalid field should fail (reprompt candidate)
+  OK: HTTP status is 422 for invalid payload
+  OK: Response error is not null for invalid payload
+
+[VOICE-GATE] Scenario 3: transport/tool interruption should fail
+  OK: Network/timeout failure detected and classified as tool failure
+
+========================================
+Voice regression checks passed.

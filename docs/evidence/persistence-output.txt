@@ -1,0 +1,31 @@
+
+> voice-ai-agent@0.1.0 test:console:persistence /home/thechieft/projects/voiceAiAgent
+> node tests/console/check-persistence.mjs
+
+GET /patients/d91a52b5-9116-4706-9c2d-9fd545717f31 => 200
+{
+  "data": {
+    "patient_id": "d91a52b5-9116-4706-9c2d-9fd545717f31",
+    "first_name": "Persist",
+    "last_name": "Check",
+    "date_of_birth": "1991-02-10",
+    "sex": "Male",
+    "phone_number": "4155559619",
+    "address_line_1": "456 Oak St",
+    "city": "San Jose",
+    "state": "CA",
+    "zip_code": "95112",
+    "email": null,
+    "address_line_2": null,
+    "insurance_provider": null,
+    "insurance_member_id": null,
+    "preferred_language": null,
+    "emergency_contact_name": null,
+    "emergency_contact_phone": null,
+    "created_at": "2026-03-27T00:33:39.784Z",
+    "updated_at": "2026-03-27T00:33:39.784Z",
+    "deleted_at": null
+  },
+  "error": null
+}
+Persistence check passed.

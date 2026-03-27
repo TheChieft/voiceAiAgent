@@ -456,6 +456,14 @@ Then restart the API process manually and run:
 pnpm test:console:persistence
 ```
 
+Then run the tool-outcome gate used by the voice prompt:
+
+```bash
+pnpm test:console:voice-gate
+```
+
+Evidence artifacts from these checks can be stored under `docs/evidence/`.
+
 The scripts are located in `tests/console/`.
 
 ### Phase 1 backend checklist (review-ready)

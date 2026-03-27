@@ -9,6 +9,7 @@
     "db:migrate:local": "pnpm --filter @voice-ai-agent/api db:migrate:local",
     "db:migrate:remote": "pnpm --filter @voice-ai-agent/api db:migrate:remote",
     "test:console": "node tests/console/run-tests.mjs",
-    "test:console:persistence": "node tests/console/check-persistence.mjs"
+    "test:console:persistence": "node tests/console/check-persistence.mjs",
+    "test:console:voice-gate": "node tests/console/voice-regression.mjs"
   }
 }

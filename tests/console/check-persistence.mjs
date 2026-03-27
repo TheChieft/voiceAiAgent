@@ -4,7 +4,9 @@ const persistenceFile = new URL("./.persistence.json", import.meta.url);
 
 const usage = () => {
   console.log("Usage: pnpm test:console:persistence");
-  console.log("Requires tests/console/.persistence.json from pnpm test:console");
+  console.log(
+    "Requires tests/console/.persistence.json from pnpm test:console",
+  );
 };
 
 let persisted;
@@ -17,7 +19,8 @@ try {
   process.exit(1);
 }
 
-const baseUrl = process.env.BASE_URL ?? persisted.baseUrl ?? "http://127.0.0.1:8787";
+const baseUrl =
+  process.env.BASE_URL ?? persisted.baseUrl ?? "http://127.0.0.1:8787";
 const patientId = persisted.patient_id;
 
 if (!patientId) {
@@ -39,11 +42,18 @@ console.log(`GET /patients/${patientId} => ${response.status}`);
 console.log(JSON.stringify(body, null, 2));
 
 if (response.status !== 200) {
-  console.error("Persistence check failed. Record is not available after restart.");
+  console.error(
+    "Persistence check failed. Record is not available after restart.",
+  );
   process.exit(1);
 }
 
-if (!body || body.error !== null || !body.data || body.data.patient_id !== patientId) {
+if (
+  !body ||
+  body.error !== null ||
+  !body.data ||
+  body.data.patient_id !== patientId
+) {
   console.error("Persistence check failed. Unexpected response envelope/data.");
   process.exit(1);
 }

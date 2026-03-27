@@ -24,6 +24,7 @@
 - [ ] Focused reprompts verified
 - [ ] Confirmation before save verified
 - [ ] Graceful failure path verified
+- [x] Technical create_patient outcome gate verified (`pnpm test:console:voice-gate`)
 
 ## Final Live
 - [ ] API deployed to final URL
@@ -37,3 +38,9 @@
 - [ ] Live URL added (if available)
 - [ ] Phone number added (if available)
 - [ ] Known limitations + blocker notes added
+
+## Evidence Artifacts
+- [x] Console API run saved to `docs/evidence/console-test-output.txt`
+- [x] Persistence check saved to `docs/evidence/persistence-output.txt`
+- [x] Voice gate run saved to `docs/evidence/voice-gate-output.txt`
+- [x] Evidence summary saved to `docs/evidence/phase2-phase3-evidence.md`

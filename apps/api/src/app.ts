@@ -13,6 +13,22 @@ export type Bindings = {
 
 export const app = new Hono<{ Bindings: Bindings }>();
 
+app.use("*", async (c, next) => {
+  const start = Date.now();
+  await next();
+
+  const durationMs = Date.now() - start;
+  console.info(
+    JSON.stringify({
+      event: "http_request",
+      method: c.req.method,
+      path: c.req.path,
+      status: c.res.status,
+      duration_ms: durationMs,
+    }),
+  );
+});
+
 app.route("/", healthRoutes);
 app.route("/", patientRoutes);
 
