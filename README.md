@@ -127,18 +127,18 @@ pnpm test:console:voice-gate
 ## 11. Evidence
 Main evidence files are in docs/evidence:
 
-| File | What it proves |
-|---|---|
-| docs/evidence/01-backend-console-tests.txt | Local backend endpoint/validation coverage |
-| docs/evidence/02-persistence-after-restart.txt | Persistence survives restart |
-| docs/evidence/03-voice-gate-tool-results.txt | Success/failure classification for create_patient |
-| docs/evidence/04-vapi-live-switch-verification.md | Vapi switched to live URL and tested |
-| docs/evidence/05-cloudflare-deployment-summary.md | Final Cloudflare deployment details |
-| docs/evidence/06-d1-persistence-david-collinson.png | Remote D1 row persisted after Vapi test |
-| docs/evidence/07-phone-number-config.png | Phone number config and assistant assignment |
-| docs/evidence/08-final-evidence-summary.md | Consolidated technical evidence summary |
-| docs/evidence/09-call-friction-notes.md | Call friction and UX edge-case notes |
-| docs/evidence/10-vapi-call-logs-2026-03-27T01-31-05-222Z.json | Raw post-switch call logs |
+| File                                                          | What it proves                                    |
+| ------------------------------------------------------------- | ------------------------------------------------- |
+| docs/evidence/01-backend-console-tests.txt                    | Local backend endpoint/validation coverage        |
+| docs/evidence/02-persistence-after-restart.txt                | Persistence survives restart                      |
+| docs/evidence/03-voice-gate-tool-results.txt                  | Success/failure classification for create_patient |
+| docs/evidence/04-vapi-live-switch-verification.md             | Vapi switched to live URL and tested              |
+| docs/evidence/05-cloudflare-deployment-summary.md             | Final Cloudflare deployment details               |
+| docs/evidence/06-d1-persistence-david-collinson.png           | Remote D1 row persisted after Vapi test           |
+| docs/evidence/07-phone-number-config.png                      | Phone number config and assistant assignment      |
+| docs/evidence/08-final-evidence-summary.md                    | Consolidated technical evidence summary           |
+| docs/evidence/09-call-friction-notes.md                       | Call friction and UX edge-case notes              |
+| docs/evidence/10-vapi-call-logs-2026-03-27T01-31-05-222Z.json | Raw post-switch call logs                         |
 
 ## 12. Known Limitations / Trade-offs
 - Real inbound PSTN validation from Colombia remains externally constrained.
