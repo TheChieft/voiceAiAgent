@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import type { MiddlewareHandler } from "hono";
 import { fail } from "./lib/response";
 import { HttpError } from "./lib/errors";
-import { healthRoutes, patientRoutes } from "./routes/index";
+import { healthRoutes, patientRoutes, appointmentRoutes } from "./routes/index";
 
 export type Bindings = {
   DB: D1Database;
@@ -17,6 +17,8 @@ export const app = new Hono<{ Bindings: Bindings }>();
 const WINDOW_MS = 60_000;
 const GET_PATIENTS_LIMIT = 60;
 const POST_PATIENTS_LIMIT = 20;
+const GET_APPOINTMENTS_LIMIT = 60;
+const POST_APPOINTMENTS_LIMIT = 20;
 
 type Bucket = {
   count: number;
@@ -117,6 +119,27 @@ app.use("/patients/*", async (c, next) => {
   return withRateLimit("get_patients", GET_PATIENTS_LIMIT)(c, next);
 });
 
+app.use("/appointments", async (c, next) => {
+  if (c.req.method === "POST") {
+    return withRateLimit("post_appointments", POST_APPOINTMENTS_LIMIT)(c, next);
+  }
+
+  if (c.req.method === "GET") {
+    return withRateLimit("get_appointments", GET_APPOINTMENTS_LIMIT)(c, next);
+  }
+
+  await next();
+});
+
+app.use("/appointments/*", async (c, next) => {
+  if (c.req.method !== "GET") {
+    await next();
+    return;
+  }
+
+  return withRateLimit("get_appointments", GET_APPOINTMENTS_LIMIT)(c, next);
+});
+
 app.use("*", async (c, next) => {
   const start = Date.now();
   await next();
@@ -135,6 +158,7 @@ app.use("*", async (c, next) => {
 
 app.route("/", healthRoutes);
 app.route("/", patientRoutes);
+app.route("/", appointmentRoutes);
 
 app.onError((err, c) => {
   if (err instanceof HttpError) {

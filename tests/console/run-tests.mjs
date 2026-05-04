@@ -256,6 +256,126 @@ if (
     );
     pass("Now restart the backend and run: pnpm test:console:persistence");
   }
+
+  logStep("APPOINTMENTS: POST/GET/PUT/DELETE flow");
+  const uniqueA = Date.now().toString().slice(-4);
+  const colPhone = (suffix) =>
+    `3${String(suffix).padStart(9, "0")}`.slice(0, 10);
+  const createApptPayload = {
+    first_name: "Console",
+    last_name: "Appointment",
+    phone_number: colPhone(uniqueA),
+    appointment_type: "general_medicine",
+    reason: "Consulta general por malestar",
+    preferred_date: new Date(Date.now() + 24 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 10),
+    preferred_time_window: "morning",
+  };
+
+  const apptCreated = await request("/appointments", {
+    method: "POST",
+    headers,
+    body: JSON.stringify(createApptPayload),
+  });
+  let apptId = null;
+  if (
+    expectStatus(apptCreated.status, 201, "POST /appointments") &&
+    ensureEnvelope(apptCreated.body, "POST /appointments")
+  ) {
+    apptId = apptCreated.body?.data?.appointment_id ?? null;
+    if (!apptId) {
+      fail("POST /appointments: missing appointment_id in response");
+    } else {
+      pass(`POST /appointments: appointment_id ${apptId}`);
+    }
+  }
+
+  if (apptId) {
+    logStep("GET /appointments");
+    const listedA = await request("/appointments");
+    if (
+      expectStatus(listedA.status, 200, "GET /appointments") &&
+      ensureEnvelope(listedA.body, "GET /appointments")
+    ) {
+      const list = Array.isArray(listedA.body?.data) ? listedA.body.data : [];
+      const found = list.some((row) => row.appointment_id === apptId);
+      if (!found)
+        fail("GET /appointments: created appointment not found in list");
+      else pass("GET /appointments: created appointment present");
+    }
+
+    logStep("GET /appointments/:id");
+    const byIdA = await request(`/appointments/${apptId}`);
+    if (
+      expectStatus(byIdA.status, 200, "GET /appointments/:id") &&
+      ensureEnvelope(byIdA.body, "GET /appointments/:id")
+    ) {
+      const foundId = byIdA.body?.data?.appointment_id;
+      if (foundId !== apptId)
+        fail("GET /appointments/:id: returned appointment_id mismatch");
+      else pass("GET /appointments/:id: appointment_id matches");
+    }
+
+    logStep("PUT /appointments/:id");
+    const updatedA = await request(`/appointments/${apptId}`, {
+      method: "PUT",
+      headers,
+      body: JSON.stringify({ notes: "Paciente prefiere llamada por la tarde" }),
+    });
+    if (
+      expectStatus(updatedA.status, 200, "PUT /appointments/:id") &&
+      ensureEnvelope(updatedA.body, "PUT /appointments/:id")
+    ) {
+      const notes = updatedA.body?.data?.notes;
+      if (notes !== "Paciente prefiere llamada por la tarde")
+        fail("PUT /appointments/:id: notes was not updated");
+      else pass("PUT /appointments/:id: notes updated");
+    }
+
+    logStep("DELETE /appointments/:id and verify soft delete");
+    const deletedA = await request(`/appointments/${apptId}`, {
+      method: "DELETE",
+    });
+    if (
+      expectStatus(deletedA.status, 200, "DELETE /appointments/:id") &&
+      ensureEnvelope(deletedA.body, "DELETE /appointments/:id")
+    ) {
+      pass("DELETE /appointments/:id: soft delete response ok");
+    }
+
+    const getDeletedA = await request(`/appointments/${apptId}`);
+    if (
+      expectStatus(getDeletedA.status, 404, "GET deleted /appointments/:id")
+    ) {
+      ensureEnvelope(getDeletedA.body, "GET deleted /appointments/:id");
+    }
+  }
+
+  logStep("APPOINTMENTS validation checks (expect 422)");
+  const apptValidationCases = [
+    {
+      name: "invalid colombian phone",
+      payload: { ...createApptPayload, phone_number: "123" },
+    },
+    {
+      name: "past preferred date",
+      payload: { ...createApptPayload, preferred_date: "2000-01-01" },
+    },
+    { name: "empty reason", payload: { ...createApptPayload, reason: "" } },
+  ];
+
+  for (const testCase of apptValidationCases) {
+    const result = await request("/appointments", {
+      method: "POST",
+      headers,
+      body: JSON.stringify(testCase.payload),
+    });
+
+    if (expectStatus(result.status, 422, `Validation ${testCase.name}`)) {
+      ensureEnvelope(result.body, `Validation ${testCase.name}`);
+    }
+  }
 }
 
 console.log("\n========================================");

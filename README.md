@@ -1,7 +1,7 @@
-# Voice AI Patient Registration
+# Voice AI Agent for Medical Appointment Scheduling
 
 ## 1. Project Overview
-This project is an AI phone registration assistant for new patients. The assistant collects demographics in a natural conversation, validates the data, reads a final summary back to the caller, asks for explicit confirmation, and only then saves the record to a backend API with persistent storage.
+This project is an AI voice receptionist that captures appointment requests for clinics and consultorios. The assistant conducts a short, natural phone conversation to collect the minimal information required to request an appointment, validates the data, reads a summary back to the caller, asks for explicit confirmation, and persists the request for later human review.
 
 ## 2. What Is Working
 - Live Cloudflare Workers API is deployed.
@@ -77,6 +77,11 @@ Endpoints:
 - POST /patients
 - PUT /patients/:id
 - DELETE /patients/:id
+- GET /appointments
+- GET /appointments/:id
+- POST /appointments
+- PUT /appointments/:id
+- DELETE /appointments/:id
 
 Notes:
 - DELETE is soft delete via deleted_at.
@@ -253,9 +258,33 @@ curl -X DELETE "$API_BASE_URL/patients/<PATIENT_ID>"
 The Vapi assistant should be configured to use the backend through an HTTP tool.
 
 ### Suggested tool operations
+### Suggested tool operations
 - `GET /patients?phone_number=...`
 - `POST /patients`
 - `PUT /patients/:id`
+- `POST /appointments` (tool name: `create_appointment`)
+
+Tool contract for `create_appointment`:
+
+POST /appointments
+Headers: `Content-Type: application/json`, `Accept: application/json`
+
+Payload example:
+```json
+{
+  "first_name":"string",
+  "last_name":"string",
+  "date_of_birth":"YYYY-MM-DD optional",
+  "phone_number":"string",
+  "email":"string optional",
+  "appointment_type":"general_medicine|specialist|lab_test|dental|other",
+  "reason":"string",
+  "preferred_date":"YYYY-MM-DD optional",
+  "preferred_time_window":"morning|afternoon|evening|custom optional",
+  "city":"string optional",
+  "notes":"string optional"
+}
+```
 
 ### Save behavior
 The assistant must **not** persist anything before the caller confirms the final summary.
